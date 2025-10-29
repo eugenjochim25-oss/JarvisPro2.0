@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>JARVIS 3.8</title>
+    <style>
+        :root{--p:#00d9ff;--s:#667eea;--bg:#0a0a1f;--t:#e0f7ff}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{background:var(--bg);color:var(--t);font-family:Segoe UI;overflow:hidden;height:100vh;display:flex;justify-content:center;align-items:center}
+        .c{width:500px;height:700px;background:linear-gradient(135deg,rgba(10,10,30,.98),rgba(0,30,60,.95));border:2px solid rgba(0,217,255,.9);border-radius:25px;box-shadow:0 0 50px rgba(0,217,255,.7);display:flex;flex-direction:column;position:relative;overflow:hidden}
+        .h{padding:15px;text-align:center;border-bottom:1px solid rgba(0,217,255,.4);-webkit-app-region:drag}
+        .l{font-size:2.2em;font-weight:bold;background:linear-gradient(135deg,var(--p),var(--s));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .s{margin-top:8px;display:flex;gap:8px;align-items:center}
+        .led{width:12px;height:12px;border-radius:50%;background:#4ade80;animation:p 1.8s infinite;box-shadow:0 0 20px #4ade80}
+        @keyframes p{0%%,100%%{transform:scale(1)}50%%{transform:scale(1.3)}}
+        .wc{position:absolute;top:15px;right:15px;display:flex;gap:8px;-webkit-app-region:no-drag}
+        .b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid;font-size:16px}
+        .min{border-color:#ffcc00;background:rgba(255,204,0,.2);color:#fff}.min:hover{background:#ffcc00;color:#000}
+        .cls{border-color:#ff3b30;background:rgba(255,59,48,.2);color:#fff}.cls:hover{background:#ff3b30}
+        .m{flex:1;padding:20px;display:flex;flex-direction:column;gap:15px;overflow:hidden;-webkit-app-region:no-drag}
+        .orb-c{width:180px;height:180px;margin:auto;position:relative}
+        .orb{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(0,217,255,.5),transparent 70%);animation:o 2.5s infinite;box-shadow:0 0 40px rgba(0,217,255,.6)}
+        @keyframes o{0%%,100%%{transform:scale(1)}50%%{transform:scale(1.15)}}
+        .pulse{position:absolute;top:50%;left:50%;width:60px;height:60px;margin:-30px;background:var(--p);border-radius:50%;opacity:0;animation:pulse 2s infinite}
+        @keyframes pulse{0%{transform:scale(0);opacity:1}100%{transform:scale(2);opacity:0}}
+        .d{flex:1;overflow-y:auto;background:rgba(0,30,60,.7);border:2px solid rgba(0,217,255,.5);border-radius:20px;padding:15px;font-size:0.95em}
+        .msg{margin:8px 0;padding:10px 15px;border-radius:15px;animation:f .4s}
+        .user{background:rgba(167,139,250,.2);color:#a78bfa;border-left:3px solid #a78bfa}
+        .jarvis{background:rgba(0,217,255,.2);color:var(--p);border-left:3px solid var(--p)}
+        @keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+        .i-a{display:flex;gap:10px;padding:15px 25px}.in{flex:1;padding:12px 16px;background:rgba(0,30,60,.8);border:2px solid rgba(0,217,255,.6);border-radius:15px;color:var(--t);outline:none}
+        .in:focus{border-color:var(--p);box-shadow:0 0 15px rgba(0,217,255,.5)}
+        .ctrl{padding:0 25px 25px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+        .btn{padding:14px;background:linear-gradient(135deg,rgba(0,217,255,.3),rgba(102,126,234,.3));border:2px solid rgba(0,217,255,.7);color:var(--p);border-radius:15px;cursor:pointer;font-weight:600;text-align:center;transition:.3s}
+        .btn:hover{background:linear-gradient(135deg,rgba(0,217,255,.6),rgba(102,126,234,.6));transform:scale(1.03)}
+        .active{background:linear-gradient(135deg,var(--p),var(--s));color:#000}
+        ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--p),var(--s));border-radius:4px}
+    </style>
+</head>
+<body>
+    <div class="c">
+        <div class="wc">
+            <div class="b min" onclick="pywebview.api.minimize_window()">−</div>
+            <div class="b cls" onclick="pywebview.api.close_window()">×</div>
+        </div>
+        <div class="h">
+            <div class="l">JARVIS</div>
+            <div class="s"><div class="led" id="led"></div><span id="stat">Bereit</span></div>
+        </div>
+        <div class="m">
+            <div class="orb-c">
+                <div class="orb"></div>
+                <div class="pulse"></div>
+            </div>
+            <div class="d" id="disp">
+                <div class="msg jarvis">JARVIS 3.8 aktiv!</div>
+            </div>
+        </div>
+        <div class="i-a"><input type="text" class="in" id="inp" placeholder="Befehl..." autofocus /></div>
+        <div class="ctrl">
+            <div class="btn" id="ls" onclick="toggle()">Hören</div>
+            <div class="btn" onclick="test()">Test</div>
+            <div class="btn" onclick="clearD()">Leeren</div>
+            <div class="btn" onclick="pywebview.api.close_window()">Exit</div>
+        </div>
+    </div>
+
+    <script>
+        const d = document.getElementById('disp');
+        const s = document.getElementById('stat');
+        const b = document.getElementById('ls');
+        const i = document.getElementById('inp');
+        let listening = false;
+        let processing = false;
+
+        function add(t, p = 'jarvis') {
+            const e = document.createElement('div');
+            e.className = `msg ${p}`;
+            let x = 0;
+            const w = () => {
+                if (x < t.length) {
+                    e.textContent += t[x++];
+                    d.scrollTop = d.scrollHeight;
+                    setTimeout(w, 20);
+                }
+            };
+            d.appendChild(e);
+            w();
+        }
+
+        async function toggle() {
+            if (!pywebview) return;
+            listening = await pywebview.api.toggle_listening();
+            b.textContent = listening ? 'Aktiv' : 'Hören';
+            b.classList.toggle('active', listening);
+            s.textContent = listening ? 'Warte auf JARVIS...' : 'Bereit';
+        }
+
+        function onWakeWord() {
+            add('Ja, Sir?', 'jarvis');
+            setTimeout(() => pywebview.api.activate(), 1000);
+        }
+
+        async function send() {
+            if (processing) return;
+            const m = i.value.trim();
+            if (!m) return;
+            processing = true;
+            add(m, 'user');
+            i.value = '';
+            await pywebview.api.activate(m);
+            processing = false;
+            i.focus();
+        }
+
+        i.addEventListener('keydown', e => {
+            if (e.key === 'Enter') send();
+        });
+
+        function test() {
+            add('Wer bist du?', 'user');
+            setTimeout(() => {
+                add('Ich bin Jarvis, Ihr Assistent, Sir.', 'jarvis');
+                pywebview.api.speak('Ich bin Jarvis, Ihr Assistent, Sir.');
+            }, 700);
+        }
+
+        function clearD() {
+            d.innerHTML = '<div class="msg jarvis">Chat geleert.</div>';
+        }
+
+        window.addEventListener('pywebviewready', () => {
+            add('Verbunden!', 'jarvis');
+            setTimeout(toggle, 1200);
+            i.focus();
+        });
+    </script>
+</body>
+</html>
