@@ -2,137 +2,217 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title>JARVIS 3.8</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. - Modern Overlay</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
     <style>
-        :root{--p:#00d9ff;--s:#667eea;--bg:#0a0a1f;--t:#e0f7ff}
-        *{margin:0;padding:0;box-sizing:border-box}
-        body{background:var(--bg);color:var(--t);font-family:Segoe UI;overflow:hidden;height:100vh;display:flex;justify-content:center;align-items:center}
-        .c{width:500px;height:700px;background:linear-gradient(135deg,rgba(10,10,30,.98),rgba(0,30,60,.95));border:2px solid rgba(0,217,255,.9);border-radius:25px;box-shadow:0 0 50px rgba(0,217,255,.7);display:flex;flex-direction:column;position:relative;overflow:hidden}
-        .h{padding:15px;text-align:center;border-bottom:1px solid rgba(0,217,255,.4);-webkit-app-region:drag}
-        .l{font-size:2.2em;font-weight:bold;background:linear-gradient(135deg,var(--p),var(--s));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-        .s{margin-top:8px;display:flex;gap:8px;align-items:center}
-        .led{width:12px;height:12px;border-radius:50%;background:#4ade80;animation:p 1.8s infinite;box-shadow:0 0 20px #4ade80}
-        @keyframes p{0%%,100%%{transform:scale(1)}50%%{transform:scale(1.3)}}
-        .wc{position:absolute;top:15px;right:15px;display:flex;gap:8px;-webkit-app-region:no-drag}
-        .b{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid;font-size:16px}
-        .min{border-color:#ffcc00;background:rgba(255,204,0,.2);color:#fff}.min:hover{background:#ffcc00;color:#000}
-        .cls{border-color:#ff3b30;background:rgba(255,59,48,.2);color:#fff}.cls:hover{background:#ff3b30}
-        .m{flex:1;padding:20px;display:flex;flex-direction:column;gap:15px;overflow:hidden;-webkit-app-region:no-drag}
-        .orb-c{width:180px;height:180px;margin:auto;position:relative}
-        .orb{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(0,217,255,.5),transparent 70%);animation:o 2.5s infinite;box-shadow:0 0 40px rgba(0,217,255,.6)}
-        @keyframes o{0%%,100%%{transform:scale(1)}50%%{transform:scale(1.15)}}
-        .pulse{position:absolute;top:50%;left:50%;width:60px;height:60px;margin:-30px;background:var(--p);border-radius:50%;opacity:0;animation:pulse 2s infinite}
-        @keyframes pulse{0%{transform:scale(0);opacity:1}100%{transform:scale(2);opacity:0}}
-        .d{flex:1;overflow-y:auto;background:rgba(0,30,60,.7);border:2px solid rgba(0,217,255,.5);border-radius:20px;padding:15px;font-size:0.95em}
-        .msg{margin:8px 0;padding:10px 15px;border-radius:15px;animation:f .4s}
-        .user{background:rgba(167,139,250,.2);color:#a78bfa;border-left:3px solid #a78bfa}
-        .jarvis{background:rgba(0,217,255,.2);color:var(--p);border-left:3px solid var(--p)}
-        @keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
-        .i-a{display:flex;gap:10px;padding:15px 25px}.in{flex:1;padding:12px 16px;background:rgba(0,30,60,.8);border:2px solid rgba(0,217,255,.6);border-radius:15px;color:var(--t);outline:none}
-        .in:focus{border-color:var(--p);box-shadow:0 0 15px rgba(0,217,255,.5)}
-        .ctrl{padding:0 25px 25px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
-        .btn{padding:14px;background:linear-gradient(135deg,rgba(0,217,255,.3),rgba(102,126,234,.3));border:2px solid rgba(0,217,255,.7);color:var(--p);border-radius:15px;cursor:pointer;font-weight:600;text-align:center;transition:.3s}
-        .btn:hover{background:linear-gradient(135deg,rgba(0,217,255,.6),rgba(102,126,234,.6));transform:scale(1.03)}
-        .active{background:linear-gradient(135deg,var(--p),var(--s));color:#000}
-        ::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:linear-gradient(var(--p),var(--s));border-radius:4px}
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a1f;
+            color: #e0f7ff;
+            overflow: hidden;
+        }
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        .ui-container { position: relative; z-index: 1; width: 100%; height: 100vh; pointer-events: none; }
+        .widget {
+            background-color: rgba(10, 30, 60, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.1);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+        .control-btn {
+            width: 24px; height: 24px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: 1px solid rgba(255, 255, 255, 0.3);
+            font-family: monospace; font-size: 16px; line-height: 16px; color: white;
+            transition: background-color 0.2s; pointer-events: auto;
+        }
     </style>
 </head>
-<body>
-    <div class="c">
-        <div class="wc">
-            <div class="b min" onclick="pywebview.api.minimize_window()">−</div>
-            <div class="b cls" onclick="pywebview.api.close_window()">×</div>
+<body class="antialiased">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- UI-Container für alle Widgets -->
+    <div class="ui-container p-8 grid grid-cols-12 grid-rows-6 gap-6">
+        <div id="clock-widget" class="widget col-start-10 col-span-3 row-start-1 text-right">
+            <h2 class="text-4xl font-bold tracking-wider">13:37:42</h2>
+            <p class="text-lg text-cyan-300">29. Oktober 2025</p>
         </div>
-        <div class="h">
-            <div class="l">JARVIS</div>
-            <div class="s"><div class="led" id="led"></div><span id="stat">Bereit</span></div>
-        </div>
-        <div class="m">
-            <div class="orb-c">
-                <div class="orb"></div>
-                <div class="pulse"></div>
+        <div id="system-stats-widget" class="widget col-start-1 col-span-3 row-start-2 row-span-4 flex flex-col gap-6">
+            <h3 class="text-xl font-bold text-cyan-400 mb-2">SYSTEM STATUS CORE</h3>
+            <div class="stat-item">
+                <div class="flex justify-between items-center mb-1"><span class="text-md font-semibold">CPU-Auslastung</span><span id="cpu-value" class="text-md font-mono text-cyan-300">34%</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="cpu-bar" class="bg-cyan-400 h-2.5 rounded-full" style="width: 34%"></div></div>
             </div>
-            <div class="d" id="disp">
-                <div class="msg jarvis">JARVIS 3.8 aktiv!</div>
+            <div class="stat-item">
+                <div class="flex justify-between items-center mb-1"><span class="text-md font-semibold">RAM-Auslastung</span><span id="ram-value" class="text-md font-mono text-cyan-300">5.8/16 GB</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="ram-bar" class="bg-cyan-400 h-2.5 rounded-full" style="width: 36%"></div></div>
+            </div>
+            <div class="stat-item">
+                <div class="flex justify-between items-center mb-1"><span class="text-md font-semibold">GPU-Auslastung</span><span id="gpu-value" class="text-md font-mono text-cyan-300">12%</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="gpu-bar" class="bg-cyan-400 h-2.5 rounded-full" style="width: 12%"></div></div>
             </div>
         </div>
-        <div class="i-a"><input type="text" class="in" id="inp" placeholder="Befehl..." autofocus /></div>
-        <div class="ctrl">
-            <div class="btn" id="ls" onclick="toggle()">Hören</div>
-            <div class="btn" onclick="test()">Test</div>
-            <div class="btn" onclick="clearD()">Leeren</div>
-            <div class="btn" onclick="pywebview.api.close_window()">Exit</div>
+        <div id="network-widget" class="widget col-start-10 col-span-3 row-start-5 row-span-2 flex flex-col justify-center text-right">
+             <h3 class="text-xl font-bold text-cyan-400 mb-2">NETZWERK</h3>
+             <div class="text-2xl font-mono"><span id="net-down" class="text-cyan-300">↓ 86.4 Mbps</span></div>
+             <div class="text-2xl font-mono"><span id="net-up" class="text-purple-300">↑ 12.1 Mbps</span></div>
+        </div>
+        <div id="weather-widget" class="widget col-start-10 col-span-3 row-start-2">
+            <h3 class="text-xl font-bold text-cyan-400 mb-2">WETTER</h3>
+            <div class="text-4xl">☀️ 19°C</div>
+            <div class="text-lg text-cyan-300">Sonnig</div>
         </div>
     </div>
 
-    <script>
-        const d = document.getElementById('disp');
-        const s = document.getElementById('stat');
-        const b = document.getElementById('ls');
-        const i = document.getElementById('inp');
-        let listening = false;
-        let processing = false;
+    <!-- Fenstersteuerungs-Buttons -->
+    <div class="fixed top-4 right-4 z-20 flex gap-2">
+        <button id="toggle-ui-btn" class="control-btn bg-blue-500/50 hover:bg-blue-500" title="UI an/aus">👁️</button>
+        <button id="minimize-btn" class="control-btn bg-yellow-500/50 hover:bg-yellow-500" title="Minimieren">−</button>
+        <button id="close-btn" class="control-btn bg-red-500/50 hover:bg-red-500" title="Schließen">×</button>
+    </div>
 
-        function add(t, p = 'jarvis') {
-            const e = document.createElement('div');
-            e.className = `msg ${p}`;
-            let x = 0;
-            const w = () => {
-                if (x < t.length) {
-                    e.textContent += t[x++];
-                    d.scrollTop = d.scrollHeight;
-                    setTimeout(w, 20);
-                }
-            };
-            d.appendChild(e);
-            w();
-        }
+    <script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.128.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/" } }
+    </script>
 
-        async function toggle() {
-            if (!pywebview) return;
-            listening = await pywebview.api.toggle_listening();
-            b.textContent = listening ? 'Aktiv' : 'Hören';
-            b.classList.toggle('active', listening);
-            s.textContent = listening ? 'Warte auf JARVIS...' : 'Bereit';
-        }
+    <script type="module">
+        import * as THREE from 'three';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
-        function onWakeWord() {
-            add('Ja, Sir?', 'jarvis');
-            setTimeout(() => pywebview.api.activate(), 1000);
-        }
+        // === GRUNDSETUP FÜR THREE.JS ===
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+        const renderer = new THREE.WebGLRenderer({ canvas: document.querySelector('#bg-canvas'), alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
 
-        async function send() {
-            if (processing) return;
-            const m = i.value.trim();
-            if (!m) return;
-            processing = true;
-            add(m, 'user');
-            i.value = '';
-            await pywebview.api.activate(m);
-            processing = false;
-            i.focus();
-        }
+        // === POST-PROCESSING (BLOOM-EFFEKT) ===
+        const renderScene = new RenderPass(scene, camera);
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
+        bloomPass.threshold = 0; bloomPass.strength = 1.2; bloomPass.radius = 0.5;
+        const composer = new EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
 
-        i.addEventListener('keydown', e => {
-            if (e.key === 'Enter') send();
+        // === 3D-OBJEKTE (KI-BLASE & PARTIKEL) ===
+        const sphereGeometry = new THREE.SphereGeometry(1.5, 64, 64);
+        const sphereMaterial = new THREE.ShaderMaterial({
+            uniforms: { time: { value: 0.0 }, color: { value: new THREE.Color(0x00d9ff) } },
+            vertexShader: `varying vec3 vNormal; void main() { vNormal = normal; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+            fragmentShader: `uniform float time; uniform vec3 color; varying vec3 vNormal; void main() { float intensity = pow(0.7 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.0); intensity += sin(vNormal.x * 10.0 + time * 2.0) * 0.1; gl_FragColor = vec4(color * intensity, intensity); }`,
+            transparent: true, blending: THREE.AdditiveBlending
+        });
+        const orb = new THREE.Mesh(sphereGeometry, sphereMaterial);
+        scene.add(orb);
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const posArray = new Float32Array(5000 * 3);
+        for(let i = 0; i < 5000 * 3; i++) { posArray[i] = (Math.random() - 0.5) * 10; }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMaterial = new THREE.PointsMaterial({ size: 0.005, color: 0x667eea });
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // === ANIMATION & INTERAKTIVITÄT ===
+        const clock = new THREE.Clock();
+        const uiContainer = document.querySelector('.ui-container');
+
+        document.addEventListener('mousemove', (event) => {
+            const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            const mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+            gsap.to(camera.position, { x: mouseX * 0.5, y: mouseY * 0.5, duration: 0.5, ease: 'power2.out' });
+            gsap.to(uiContainer, { x: -mouseX * 20, y: -mouseY * 20, duration: 0.7, ease: 'power2.out' });
         });
 
-        function test() {
-            add('Wer bist du?', 'user');
-            setTimeout(() => {
-                add('Ich bin Jarvis, Ihr Assistent, Sir.', 'jarvis');
-                pywebview.api.speak('Ich bin Jarvis, Ihr Assistent, Sir.');
-            }, 700);
-        }
+        document.querySelectorAll('.widget').forEach(widget => {
+            widget.addEventListener('mouseenter', () => gsap.to(widget, { scale: 1.03, borderColor: 'rgba(0, 217, 255, 0.7)', boxShadow: '0 0 30px rgba(0, 217, 255, 0.3)', duration: 0.3, ease: 'power2.out' }));
+            widget.addEventListener('mouseleave', () => gsap.to(widget, { scale: 1.0, borderColor: 'rgba(0, 217, 255, 0.3)', boxShadow: '0 0 20px rgba(0, 217, 255, 0.1)', duration: 0.3, ease: 'power2.out' }));
+            widget.addEventListener('click', () => {
+                console.log(`Widget "${widget.id}" geklickt. Hier könnte eine Detailansicht geöffnet werden.`);
+                gsap.fromTo(widget, { scale: 1.03 }, { scale: 1.0, duration: 0.2, ease: 'power2.inOut' });
+            });
+        });
 
-        function clearD() {
-            d.innerHTML = '<div class="msg jarvis">Chat geleert.</div>';
+        function animate() {
+            const elapsedTime = clock.getElapsedTime();
+            orb.rotation.y = 0.2 * elapsedTime;
+            particlesMesh.rotation.y = -0.05 * elapsedTime;
+            sphereMaterial.uniforms.time.value = elapsedTime;
+            composer.render();
+            requestAnimationFrame(animate);
         }
+        animate();
 
-        window.addEventListener('pywebviewready', () => {
-            add('Verbunden!', 'jarvis');
-            setTimeout(toggle, 1200);
-            i.focus();
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // === PYWEBVIEW INTEGRATION & UI STEUERUNG ===
+        const toggleUiBtn = document.getElementById('toggle-ui-btn');
+        let isUiVisible = true;
+        toggleUiBtn.addEventListener('click', () => {
+            isUiVisible = !isUiVisible;
+            gsap.to('.widget', { opacity: isUiVisible ? 1 : 0, duration: 0.5, ease: 'power2.out' });
+            document.querySelectorAll('.widget').forEach(w => w.style.pointerEvents = isUiVisible ? 'auto' : 'none');
+            toggleUiBtn.textContent = isUiVisible ? '👁️' : '📝';
+        });
+
+        document.getElementById('minimize-btn').addEventListener('click', () => {
+            if (window.pywebview && window.pywebview.api) window.pywebview.api.minimize_window();
+            else console.warn('pywebview API not found.');
+        });
+        document.getElementById('close-btn').addEventListener('click', () => {
+            if (window.pywebview && window.pywebview.api) window.pywebview.api.close_window();
+            else console.warn('pywebview API not found.');
+        });
+
+        // === UI-DATEN & ANIMATIONEN ===
+        const cpuValue = document.getElementById('cpu-value'), cpuBar = document.getElementById('cpu-bar');
+        const ramValue = document.getElementById('ram-value'), ramBar = document.getElementById('ram-bar');
+        const gpuValue = document.getElementById('gpu-value'), gpuBar = document.getElementById('gpu-bar');
+        const netDown = document.getElementById('net-down'), netUp = document.getElementById('net-up');
+        const clockTime = document.querySelector('#clock-widget h2'), clockDate = document.querySelector('#clock-widget p');
+
+        function updateSystemStats() {
+            const cpu = Math.floor(Math.random() * 90) + 10, ram = (Math.random() * 12 + 2).toFixed(1), ramMax = 16, gpu = Math.floor(Math.random() * 60) + 5;
+            gsap.to(cpuValue, { duration: 1.5, textContent: `${cpu}%`, ease: "power2.out" });
+            gsap.to(ramValue, { duration: 1.5, textContent: `${ram}/${ramMax} GB`, ease: "power2.out" });
+            gsap.to(gpuValue, { duration: 1.5, textContent: `${gpu}%`, ease: "power2.out" });
+            gsap.to(cpuBar, { duration: 1.5, width: `${cpu}%`, ease: "power2.out" });
+            gsap.to(ramBar, { duration: 1.5, width: `${(ram/ramMax)*100}%`, ease: "power2.out" });
+            gsap.to(gpuBar, { duration: 1.5, width: `${gpu}%`, ease: "power2.out" });
+        }
+        function updateClock() {
+            const now = new Date();
+            clockTime.textContent = now.toLocaleTimeString('de-DE');
+            clockDate.textContent = now.toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric' });
+        }
+        setInterval(updateSystemStats, 2000); setInterval(updateClock, 1000);
+        updateSystemStats(); updateClock();
+
+        gsap.registerPlugin({
+            name: "textContent",
+            init(target, endValue) { this.t = target; this.s = target.textContent; this.vars = endValue; },
+            render(progress) {
+                let s = this.s, e = this.vars, s_num = parseFloat(s.match(/[\d.]+/)), e_num = parseFloat(e.match(/[\d.]+/));
+                if (isNaN(s_num) || isNaN(e_num)) { this.t.textContent = e; return; }
+                let current_num = s_num + (e_num - s_num) * progress;
+                this.t.textContent = e.replace(/[\d.]+/, current_num.toFixed(e.includes('.') ? 1 : 0));
+            }
         });
     </script>
 </body>
