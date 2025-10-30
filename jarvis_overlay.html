@@ -33,6 +33,9 @@
             font-family: monospace; font-size: 16px; line-height: 16px; color: white;
             transition: background-color 0.2s; pointer-events: auto;
         }
+        .text-glow {
+            text-shadow: 0 0 8px rgba(0, 217, 255, 0.7), 0 0 12px rgba(0, 217, 255, 0.5);
+        }
     </style>
 </head>
 <body class="antialiased">
@@ -41,34 +44,61 @@
 
     <!-- UI-Container für alle Widgets -->
     <div class="ui-container p-8 grid grid-cols-12 grid-rows-6 gap-6">
-        <div id="clock-widget" class="widget col-start-10 col-span-3 row-start-1 text-right">
-            <h2 class="text-4xl font-bold tracking-wider">13:37:42</h2>
-            <p class="text-lg text-cyan-300">29. Oktober 2025</p>
+        <div id="clock-widget" class="col-start-10 col-span-3 row-start-1 flex flex-col items-end py-6 pr-2">
+            <h2 class="text-4xl font-bold tracking-wider text-glow">13:37:42</h2>
+            <p class="text-lg text-cyan-300 text-glow">29. Oktober 2025</p>
         </div>
-        <div id="system-stats-widget" class="widget col-start-1 col-span-3 row-start-2 row-span-4 flex flex-col gap-6">
-            <h3 class="text-xl font-bold text-cyan-400 mb-2">SYSTEM STATUS CORE</h3>
-            <div class="stat-item">
-                <div class="flex justify-between items-center mb-1"><span class="text-md font-semibold">CPU-Auslastung</span><span id="cpu-value" class="text-md font-mono text-cyan-300">34%</span></div>
+
+        <div id="system-stats-widget" class="widget col-start-1 col-span-4 row-start-2 row-span-4 flex flex-col items-center text-center gap-2">
+            <h3 class="text-xl font-bold text-cyan-400">SYSTEM STATUS CORE</h3>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">CPU-Auslastung: </span><span id="cpu-value" class="text-md font-mono text-cyan-300">34%</span></div>
                 <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="cpu-bar" class="bg-cyan-400 h-2.5 rounded-full" style="width: 34%"></div></div>
             </div>
-            <div class="stat-item">
-                <div class="flex justify-between items-center mb-1"><span class="text-md font-semibold">RAM-Auslastung</span><span id="ram-value" class="text-md font-mono text-cyan-300">5.8/16 GB</span></div>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">CPU-Temperatur: </span><span id="cpu-temp-value" class="text-md font-mono text-orange-300">58°C</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="cpu-temp-bar" class="bg-orange-400 h-2.5 rounded-full" style="width: 58%"></div></div>
+            </div>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">RAM-Auslastung: </span><span id="ram-value" class="text-md font-mono text-cyan-300">5.8/16 GB</span></div>
                 <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="ram-bar" class="bg-cyan-400 h-2.5 rounded-full" style="width: 36%"></div></div>
             </div>
-            <div class="stat-item">
-                <div class="flex justify-between items-center mb-1"><span class="text-md font-semibold">GPU-Auslastung</span><span id="gpu-value" class="text-md font-mono text-cyan-300">12%</span></div>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">GPU-Auslastung: </span><span id="gpu-value" class="text-md font-mono text-cyan-300">12%</span></div>
                 <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="gpu-bar" class="bg-cyan-400 h-2.5 rounded-full" style="width: 12%"></div></div>
             </div>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">GPU-Temperatur: </span><span id="gpu-temp-value" class="text-md font-mono text-orange-300">65°C</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="gpu-temp-bar" class="bg-orange-400 h-2.5 rounded-full" style="width: 65%"></div></div>
+            </div>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">VRAM-Auslastung: </span><span id="vram-value" class="text-md font-mono text-purple-300">3.2/8 GB</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="vram-bar" class="bg-purple-400 h-2.5 rounded-full" style="width: 40%"></div></div>
+            </div>
+             <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">SSD-Auslastung: </span><span id="ssd-value" class="text-md font-mono text-green-300">75%</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="ssd-bar" class="bg-green-400 h-2.5 rounded-full" style="width: 75%"></div></div>
+            </div>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">HDD-Auslastung: </span><span id="hdd-value" class="text-md font-mono text-blue-300">40%</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="hdd-bar" class="bg-blue-400 h-2.5 rounded-full" style="width: 40%"></div></div>
+            </div>
+            <div class="stat-item w-full">
+                <div class="mb-1"><span class="text-md font-semibold">Lautstärke: </span><span id="vol-value" class="text-md font-mono text-yellow-300">80%</span></div>
+                <div class="w-full bg-cyan-900/50 rounded-full h-2.5"><div id="vol-bar" class="bg-yellow-400 h-2.5 rounded-full" style="width: 80%"></div></div>
+            </div>
         </div>
-        <div id="network-widget" class="widget col-start-10 col-span-3 row-start-5 row-span-2 flex flex-col justify-center text-right">
-             <h3 class="text-xl font-bold text-cyan-400 mb-2">NETZWERK</h3>
-             <div class="text-2xl font-mono"><span id="net-down" class="text-cyan-300">↓ 86.4 Mbps</span></div>
-             <div class="text-2xl font-mono"><span id="net-up" class="text-purple-300">↑ 12.1 Mbps</span></div>
+
+        <div id="network-widget" class="widget col-start-11 col-span-2 row-start-6 row-span-1 flex flex-col justify-center items-center text-center p-3">
+             <h3 class="text-md font-bold text-cyan-400">NETZWERK</h3>
+             <div class="text-base font-mono"><span id="net-down" class="text-cyan-300">↓ 86.4 Mbps</span></div>
+             <div class="text-base font-mono"><span id="net-up" class="text-purple-300">↑ 12.1 Mbps</span></div>
         </div>
-        <div id="weather-widget" class="widget col-start-10 col-span-3 row-start-2">
-            <h3 class="text-xl font-bold text-cyan-400 mb-2">WETTER</h3>
-            <div class="text-4xl">☀️ 19°C</div>
-            <div class="text-lg text-cyan-300">Sonnig</div>
+
+        <div id="weather-widget" class="widget col-start-11 col-span-2 row-start-2 row-span-1 flex flex-col justify-center items-center p-3 text-center">
+            <h3 class="text-md font-bold text-cyan-400 mb-1">WETTER</h3>
+            <div class="text-xl">☀️ 19°C</div>
+            <div class="text-sm text-cyan-300">Sonnig</div>
         </div>
     </div>
 
@@ -128,11 +158,20 @@
         const clock = new THREE.Clock();
         const uiContainer = document.querySelector('.ui-container');
 
+        // Optimierte Parallax-Bewegung für flüssigere Animation
+        const cameraX = gsap.quickTo(camera.position, "x", { duration: 0.5, ease: "power2.out" });
+        const cameraY = gsap.quickTo(camera.position, "y", { duration: 0.5, ease: "power2.out" });
+        const uiX = gsap.quickTo(uiContainer, "x", { duration: 0.7, ease: "power2.out" });
+        const uiY = gsap.quickTo(uiContainer, "y", { duration: 0.7, ease: "power2.out" });
+
         document.addEventListener('mousemove', (event) => {
             const mouseX = (event.clientX / window.innerWidth) * 2 - 1;
             const mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
-            gsap.to(camera.position, { x: mouseX * 0.5, y: mouseY * 0.5, duration: 0.5, ease: 'power2.out' });
-            gsap.to(uiContainer, { x: -mouseX * 20, y: -mouseY * 20, duration: 0.7, ease: 'power2.out' });
+
+            cameraX(mouseX * 0.5);
+            cameraY(mouseY * 0.5);
+            uiX(-mouseX * 20);
+            uiY(-mouseY * 20);
         });
 
         document.querySelectorAll('.widget').forEach(widget => {
@@ -182,19 +221,40 @@
 
         // === UI-DATEN & ANIMATIONEN ===
         const cpuValue = document.getElementById('cpu-value'), cpuBar = document.getElementById('cpu-bar');
+        const cpuTempValue = document.getElementById('cpu-temp-value'), cpuTempBar = document.getElementById('cpu-temp-bar');
         const ramValue = document.getElementById('ram-value'), ramBar = document.getElementById('ram-bar');
         const gpuValue = document.getElementById('gpu-value'), gpuBar = document.getElementById('gpu-bar');
+        const gpuTempValue = document.getElementById('gpu-temp-value'), gpuTempBar = document.getElementById('gpu-temp-bar');
+        const vramValue = document.getElementById('vram-value'), vramBar = document.getElementById('vram-bar');
+        const ssdValue = document.getElementById('ssd-value'), ssdBar = document.getElementById('ssd-bar');
+        const hddValue = document.getElementById('hdd-value'), hddBar = document.getElementById('hdd-bar');
+        const volValue = document.getElementById('vol-value'), volBar = document.getElementById('vol-bar');
         const netDown = document.getElementById('net-down'), netUp = document.getElementById('net-up');
         const clockTime = document.querySelector('#clock-widget h2'), clockDate = document.querySelector('#clock-widget p');
 
         function updateSystemStats() {
-            const cpu = Math.floor(Math.random() * 90) + 10, ram = (Math.random() * 12 + 2).toFixed(1), ramMax = 16, gpu = Math.floor(Math.random() * 60) + 5;
+            const cpu = Math.floor(Math.random() * 90) + 10, cpuTemp = Math.floor(Math.random() * 40) + 45, ram = (Math.random() * 12 + 2).toFixed(1), ramMax = 16, gpu = Math.floor(Math.random() * 60) + 5;
+            const gpuTemp = Math.floor(Math.random() * 40) + 50, vram = (Math.random() * 6 + 1).toFixed(1), vramMax = 8, ssd = Math.floor(Math.random() * 80) + 10, hdd = Math.floor(Math.random() * 60) + 20, vol = Math.floor(Math.random() * 100);
+
             gsap.to(cpuValue, { duration: 1.5, textContent: `${cpu}%`, ease: "power2.out" });
+            gsap.to(cpuTempValue, { duration: 1.5, textContent: `${cpuTemp}°C`, ease: "power2.out" });
             gsap.to(ramValue, { duration: 1.5, textContent: `${ram}/${ramMax} GB`, ease: "power2.out" });
             gsap.to(gpuValue, { duration: 1.5, textContent: `${gpu}%`, ease: "power2.out" });
+            gsap.to(gpuTempValue, { duration: 1.5, textContent: `${gpuTemp}°C`, ease: "power2.out" });
+            gsap.to(vramValue, { duration: 1.5, textContent: `${vram}/${vramMax} GB`, ease: "power2.out" });
+            gsap.to(ssdValue, { duration: 1.5, textContent: `${ssd}%`, ease: "power2.out" });
+            gsap.to(hddValue, { duration: 1.5, textContent: `${hdd}%`, ease: "power2.out" });
+            gsap.to(volValue, { duration: 1.5, textContent: `${vol}%`, ease: "power2.out" });
+
             gsap.to(cpuBar, { duration: 1.5, width: `${cpu}%`, ease: "power2.out" });
+            gsap.to(cpuTempBar, { duration: 1.5, width: `${cpuTemp}%`, ease: "power2.out" });
             gsap.to(ramBar, { duration: 1.5, width: `${(ram/ramMax)*100}%`, ease: "power2.out" });
             gsap.to(gpuBar, { duration: 1.5, width: `${gpu}%`, ease: "power2.out" });
+            gsap.to(gpuTempBar, { duration: 1.5, width: `${gpuTemp}%`, ease: "power2.out" });
+            gsap.to(vramBar, { duration: 1.5, width: `${(vram/vramMax)*100}%`, ease: "power2.out" });
+            gsap.to(ssdBar, { duration: 1.5, width: `${ssd}%`, ease: "power2.out" });
+            gsap.to(hddBar, { duration: 1.5, width: `${hdd}%`, ease: "power2.out" });
+            gsap.to(volBar, { duration: 1.5, width: `${vol}%`, ease: "power2.out" });
         }
         function updateClock() {
             const now = new Date();
